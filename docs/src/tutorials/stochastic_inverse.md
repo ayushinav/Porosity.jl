@@ -9,7 +9,7 @@ using Porosity, Distributions, Turing, CairoMakie
 Now that we know how to compute the rock physics responses, we move towards performing stochastic inversion for rock physics parameters given some rock conductivity and the corresponding uncertainty.
 
 !!! note
-    
+
     When performing stochastic inversion, make sure you output the vectors from the models, even if its a `(1,1)` or `(1,)` vector
 
 ```@example rp_si
@@ -22,7 +22,7 @@ err_resp = RockphyCond(0.01 .* abs.(resp.σ))
 Then create an *a priori* using corresponding distribution, here `Poe2010Distribution`. In the above, we want to infer only for temperature and water content in olivine, so we'll define the distribution as such.
 
 !!! note
-    
+
     Note the resemblance between (`Poe2010`)[@ref] and (`Poe2010Distribution`)[@ref]
 
 ```@example rp_si
@@ -40,7 +40,8 @@ and putting everything together to perform the inference using `stochastic inver
 ```@example rp_si
 m_cache = mcmc_cache(mdist, rdist);
 mcmc_chain_prior = stochastic_inverse(resp, err_resp, nothing, m_cache, Prior(), 1000);
-mcmc_chain_posterior = stochastic_inverse(resp, err_resp, nothing, m_cache, NUTS(), 1000);
+mcmc_chain_posterior = stochastic_inverse(
+    resp, err_resp, nothing, m_cache, NUTS(), 1000; initial_params=InitFromPrior());
 ```
 
 ```@raw html
@@ -81,7 +82,8 @@ rdist = RockphyCondDistribution(Porosity.normal_dist)
 
 m_cache = mcmc_cache(mdist, rdist);
 mcmc_chain_prior = stochastic_inverse(resp, err_resp, nothing, m_cache, Prior(), 1000);
-mcmc_chain_posterior = stochastic_inverse(resp, err_resp, nothing, m_cache, NUTS(), 1000);
+mcmc_chain_posterior = stochastic_inverse(
+    resp, err_resp, nothing, m_cache, NUTS(), 1000; initial_params=InitFromPrior());
 ```
 
 ```@raw html
@@ -145,7 +147,8 @@ rdist = RockphyCondDistribution(Porosity.normal_dist)
 ```@example rp_si
 m_cache = mcmc_cache(mdist, rdist);
 mcmc_chain_prior = stochastic_inverse(resp, err_resp, nothing, m_cache, Prior(), 1000);
-mcmc_chain_posterior = stochastic_inverse(resp, err_resp, nothing, m_cache, NUTS(), 1000);
+mcmc_chain_posterior = stochastic_inverse(
+    resp, err_resp, nothing, m_cache, NUTS(), 1000; initial_params=InitFromPrior());
 ```
 
 ```@raw html
@@ -211,7 +214,8 @@ nothing # hide
 ```@example rp_si
 m_cache = mcmc_cache(mdist, rdist);
 mcmc_chain_prior = stochastic_inverse(resp, err_resp, nothing, m_cache, Prior(), 1000);
-mcmc_chain_posterior = stochastic_inverse(resp, err_resp, nothing, m_cache, NUTS(), 1000);
+mcmc_chain_posterior = stochastic_inverse(
+    resp, err_resp, nothing, m_cache, NUTS(), 1000; initial_params=InitFromPrior());
 ```
 
 ```@raw html
@@ -283,7 +287,8 @@ rdist = Porosity.multi_rp_responseDistribution(RockphyCondDistribution(normal_di
 
 m_cache = mcmc_cache(mdist, rdist);
 mcmc_chain_prior = stochastic_inverse(resp, err_resp, nothing, m_cache, Prior(), 1000);
-mcmc_chain_posterior = stochastic_inverse(resp, err_resp, nothing, m_cache, NUTS(), 1000);
+mcmc_chain_posterior = stochastic_inverse(
+    resp, err_resp, nothing, m_cache, NUTS(), 1000; initial_params=InitFromPrior());
 nothing # hide
 ```
 
