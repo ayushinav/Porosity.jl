@@ -150,7 +150,7 @@ fig # hide
 ```
 
 !!! info
-    
+
         Note that for [`MAL`](@ref), we need to provide cementation exponent, passed in through `ps_nt`
 
 ## Multiple phase models
@@ -267,7 +267,7 @@ fig # hide
 ### GAL
 
 !!! info
-    
+
         Note that for [`GAL`](@ref), we need to provide cementation exponent, passed in through `ps_nt`
 
 ```@raw html

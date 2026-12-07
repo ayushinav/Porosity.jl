@@ -192,7 +192,7 @@ SLB2005
 The distribution with temperature looks like (assuming increase in density is not due to increase in pressure) at 2 GPa pressure:
 
 !!! note
-    
+
     Note that the `K`, `G` and `Vp` fields are populated with zeros.
 
 ```@raw html

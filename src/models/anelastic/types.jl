@@ -501,6 +501,7 @@ Frequency averaged S-wave velocity (m/s) : Float32[4738.159, 4650.369]
   - Cooper, 2002, "Seismic Wave Attenuation: Energy Dissipation in Viscoelastic Crystalline Solids",
     Reviews in mineralogy and geochemistry,
     https://doi.org/10.2138/gsrmg.51.1.253,
+
   - Lau and Holtzman, 2019, "“Measures of Dissipation in Viscoelastic Media” Extended:
     Toward Continuous Characterization Across Very Broad Geophysical Time Scales",
     Geophysical Research Letters,
