@@ -1,7 +1,7 @@
 name = "Porosity"
 uuid = "35db7a65-4993-4cb4-8bbd-c48e232b3666"
 authors = ["Abhinav Pratap Singh <abhinavps0905@gmail.com>"]
-version = "0.1.7"
+version = "0.2.0"
 
 [deps]
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
@@ -16,13 +16,13 @@ SubsurfaceCore = "3a78539b-9dce-42c5-be8d-f3fa4153f7a3"
 UnPack = "3a884ed6-31ef-47d7-9d2a-63182c4928ed"
 
 [compat]
-Distributions = "0.25.122"
+Distributions = "0.25.122 - 0.25.127"
 NonlinearSolve = "4.12.0"
 QuadGK = "2.11.2"
 Reexport = "1.2.2"
 SpecialFunctions = "2.5.1"
 Statistics = "1.11.1"
-SubsurfaceCore = "0.8.1"
+SubsurfaceCore = "0.9, 0.10, 1"
 UnPack = "1.0.2"
 julia = "1.11"
 
