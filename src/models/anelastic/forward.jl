@@ -75,28 +75,26 @@ function SubsurfaceCore.forward(m::eburgers_psp, p, params=default_params_eburge
     J2 = @. ω * τ_fac * int2 + inv(ω * τ_maxwell)
 
     if DeltaP > 0 # TODO :check for bugs (?)
-        function J1_int_fn2(x, ω, tau_p)
-            inv(x) * (exp(-0.5f0 * log(x / tau_p) * inv(sig))^2) * inv(1 + (ω * x)^2)
+        # log-normal peak, integrated over u = log(τ / τ_P)
+        function J1_int_fn2(u, ω, tau_p)
+            exp(-0.5f0 * (u * inv(sig))^2) * inv(1 + (ω * tau_p * exp(u))^2)
         end
         int11 = broadcast(
             (omega,
-                tau_p) -> integrate_s((x, omega) -> J1_int_fn2(x, omega, tau_p), omega,
-                (l=eps(typeof(omega))^40, h=Inf, N=1, rule=Val(:quadgk));
-                rtol=1.0f16 * eps(eltype(ω))),
+                tau_p) -> integrate_s((u, omega) -> J1_int_fn2(u, omega, tau_p), omega,
+                (l=-8 * sig, h=8 * sig, N=1, rule=Val(:quadgk))),
             ω,
-            τ_P) # TODO : check this case
+            τ_P)
 
         @. J1 = J1 + DeltaP * int11 * inv(sig * sqrt(2.0f0π))
 
-        function J2_int_fn2(x, ω, tau_p)
-            (exp(-0.5f0 * log(x / tau_p) * inv(sig))^2) * inv(1 + (ω * x)^2)
-        end
+        J2_int_fn2(u, ω, tau_p) = tau_p * exp(u) * J1_int_fn2(u, ω, tau_p)
         int22 = broadcast(
             (omega,
-                tau_p) -> integrate_s((x, omega) -> J2_int_fn2(x, omega, tau_p), omega,
-                (l=0.0f0, h=Inf, N=1, rule=Val(:quadgk))),
+                tau_p) -> integrate_s((u, omega) -> J2_int_fn2(u, omega, tau_p), omega,
+                (l=-8 * sig, h=8 * sig, N=1, rule=Val(:quadgk))),
             ω,
-            τ_P) # TODO : check this case
+            τ_P)
 
         @. J2 = J2 + DeltaP * ω * int22 * inv(sig * sqrt(2.0f0π))
     end
@@ -150,7 +148,7 @@ function SubsurfaceCore.forward(m::premelt_anelastic, p, params=default_params_p
              poro_elastic_factor +
              ABppa / α_B +
              pifac * A_p * σ_p * erfc(lntauapp / (sqrt(2.0f0) * σ_p)))
-    J2 = @. Ju * π / 2.0f0 * (ABppa + A_p * exp(-((lntauapp .^ 2) / (2 * σ_p^2))))
+    J2 = @. Ju * π / 2.0f0 * (ABppa + A_p * exp(-((lntauapp .^ 2) / (2 * σ_p^2)))) + Ju * p_p
 
     Qinv = @. J2 * inv(J1)
     Ma = sqrt.(inv.(J1 .^ 2 + J2 .^ 2))
@@ -222,14 +220,14 @@ function SubsurfaceCore.forward(m::andrade_analytical, p, params=default_params_
 
     τ_maxwell = @. η / G
 
-    MJ_real = @. 1 + β * gamma(1 + α) * cos(α * π / 2.0f0) * inv.(α * ω)
+    MJ_real = @. 1 + β * gamma(1 + α) * cos(α * π / 2.0f0) * inv(ω^α)
     MJ_imag = @. inv(ω * τ_maxwell) + β * gamma(1 + α) * sin(α * π / 2.0f0) * inv(ω^α)
 
     J1 = @. Ju * MJ_real
     J2 = @. Ju * MJ_imag
 
     J1J2_fac = @. 0.5f0 * (1 + sqrt(1 + (J2 / J1)^2))
-    Qinv = J2 ./ J1 .* J1J2_fac
+    Qinv = J2 ./ J1 ./ J1J2_fac
 
     Ma = sqrt.(inv.(J1 .^ 2 + J2 .^ 2))
     Va = sqrt.(Ma ./ m.ρ)

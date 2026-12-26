@@ -75,3 +75,12 @@
             sample_type(modelD), to_nt(model), [], (; σ=no_tf), params_)
     end
 end
+
+@testitem "conductivity of dry and slightly wet minerals" tags = [:cond] begin
+    T = [1273.0, 1473.0, 1673.0]
+    # geometric mean of the three axes
+    @test forward(Poe2010(T, 0.0), []).σ ≈ [-3.221, -2.527, -2.000] atol = 2e-3
+    # Dai & Karato (2009), equation 2 with the absolute temperature
+    @test forward(Dai_Karato2009(T[1:2], 0.0), []).σ ≈ [-3.632, -2.813] atol = 2e-3
+    @test forward(Dai_Karato2009(T[1:2], 100.0), []).σ ≈ [-1.995, -1.525] atol = 2e-3
+end
