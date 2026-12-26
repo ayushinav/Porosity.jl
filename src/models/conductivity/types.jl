@@ -131,7 +131,7 @@ Water concentration in olivine (ppm) : 20000.0
 
 julia> log_cond = forward(model, [])
 Rock physics Response : RockphyCond
-log₁₀ conductivity (S/m) : 3.4473300721921056
+log₁₀ conductivity (S/m) : 3.4473301654307877
 ```
 
 ## References
@@ -379,7 +379,7 @@ Water concentration in orthopyroxene (ppm) : 20000.0
 
 julia> log_cond = forward(model, [])
 Rock physics Response : RockphyCond
-log₁₀ conductivity (S/m) : -1.4966847149880984
+log₁₀ conductivity (S/m) : -0.5777816045013014
 ```
 """
 mutable struct Dai_Karato2009{F1, F2} <: AbstractCondModel

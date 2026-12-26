@@ -113,3 +113,30 @@
         @test_call forward_helper(sample_type(modelD), to_nt(model), [], tf_, params_)
     end
 end
+
+@testitem "anelastic formulas at low frequency" tags = [:anelastic] begin
+    # Andrade: J1 goes with ω^-α like J2
+    out = forward(andrade_analytical(1573.0, 2.0, 1.0e4, 1.0e-4, 0.0, 3300.0, 0.0, 1473.0, [1.0e-4]'), [])
+    @test only(out.V) ≈ 4513.5 rtol = 1e-3
+
+    # McCarthy et al. (2011), equation B6, where J2 is not small against J1
+    out = forward(andrade_analytical(1573.0, 2.0, 4.0, 1.0e-4, 0.0, 3300.0, 0.0, 1473.0, [1.0e-2]'), [])
+    @test only(out.Qinv) ≈ 1.212 rtol = 1e-2
+
+    # near-solidus scaling: J2 includes the Maxwell term
+    out = forward(premelt_anelastic(1373.0, 2.0, 4.0, 1.0e-3, 0.01, 3300.0, 0.0, 1300.0, [1.0e-4]'), [])
+    @test only(out.Qinv) ≈ 1.484 rtol = 1e-2
+
+    # extended Burgers with the log-normal peak
+    params = merge(default_params(eburgers_psp), (; params_btype=Porosity.params_JF10.bg_peak))
+    m = eburgers_psp(1273.0, 0.2, 13.4, 1.0e-3, 0.0, 3300.0, 0.0, 1473.0, [0.1]')
+    out = forward(m, [], params)
+    @test only(out.J1) ≈ 1.6005e-11 rtol = 1e-2
+    @test only(out.J2) ≈ 2.4411e-13 rtol = 1e-2
+
+    # a viscosity model that takes the pressure in GPa
+    params = merge(default_params(andrade_analytical),
+        (; viscous_type=Val(HZK2011), viscous_params=default_params(HZK2011)))
+    m = andrade_analytical(1573.0, 2.0, 1.0e3, 1.0e-3, 0.0, 3300.0, 0.0, 1473.0, [1.0]')
+    @test isfinite(only(Porosity.get_η_diff(m, params.viscous_type, params.viscous_params)))
+end

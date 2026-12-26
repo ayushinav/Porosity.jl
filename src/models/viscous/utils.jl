@@ -49,7 +49,7 @@ function calc_fH2O(H2O_ppm, H2O_o, P, T)
     V = 10.0f-6
     A_o = 26
 
-    return (H2O_ppm >= H2O_o) * H2O_ppm / A_o * exp((E + P * V) / (gas_R * 1.0f3 * T))
+    return (H2O_ppm >= H2O_o) * H2O_ppm / A_o * exp((E + P * 1.0f9 * V) / (gas_R * 1.0f3 * T))
 end
 
 # function HK2003_mech2!(pvec, T, fH2O, mechs, mech)

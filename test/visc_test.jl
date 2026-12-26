@@ -51,3 +51,9 @@
             sample_type(modelD), to_nt(model), [], (; ϵ_rate=no_tf, η=no_tf), params_)
     end
 end
+
+@testitem "viscosity of wet olivine under pressure" tags = [:visc] begin
+    P = [2.0, 5.0, 8.0]
+    η = forward(HK2003(1600.0, P, 1.0e4, 1.0e-4, 0.0, 500.0), []).η
+    @test η ≈ [6.328e19, 5.275e20, 3.124e21] rtol = 1e-2
+end

@@ -62,7 +62,7 @@ function SubsurfaceCore.forward(m::Poe2010, p, params=default_params_Poe2010)
     σ_A100 = @. arrh_dry(S_A100, H_A100, boltz_k, m.T)
     σ_A010 = @. arrh_dry(S_A010, H_A010, boltz_k, m.T)
     σ_A001 = @. arrh_dry(S_A001, H_A001, boltz_k, m.T)
-    σ_A = @. (σ_A001 * σ_A010 * σ_A100)
+    σ_A = @. cbrt(σ_A001 * σ_A010 * σ_A100)
 
     # Hydrous
     σ_H100 = @. arrh_wet(S_H100, H_H100, boltz_k, m.T, m.Ch2o_ol * 1.0f-4, a_H100, r_H100)
@@ -151,8 +151,8 @@ end
 function SubsurfaceCore.forward(m::Dai_Karato2009, p, params=default_params_Dai_Karato2009)
     @unpack A, Aw, H, Hw, r = params
 
-    σ_dry = @. arrh_dry(A, H, gas_R, (m.T - 273))
-    σ_wet = @. arrh_wet(Aw, Hw, gas_R, (m.T - 273), m.Ch2o_opx * 1.0f-4, 0.0f0, r)
+    σ_dry = @. arrh_dry(A, H, gas_R, m.T)
+    σ_wet = @. arrh_wet(Aw, Hw, gas_R, m.T, m.Ch2o_opx * 1.0f-4, 0.0f0, r)
 
     σ = @. σ_dry + σ_wet
 

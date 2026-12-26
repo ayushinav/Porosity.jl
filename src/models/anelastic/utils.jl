@@ -33,7 +33,7 @@ function get_η_diff(m, viscous_type::Val{HZK2011}, params_viscous)
     P = @. p_dep_calc * m.P
     x_ϕ_c_vec = get_melt_settings_for_x_ϕ_c(melt_enhancement)
     fH2O = 0.0f0
-    ϵ_rate_diff = sr_flow_law_calculation(m.T, P * 1.0f9, m.σ, m.dg, m.ϕ, 0,
+    ϵ_rate_diff = sr_flow_law_calculation(m.T, P, m.σ, m.dg, m.ϕ, 0,
         getfield(x_ϕ_c_vec, :diff), getfield(mechs, :diff))
     η_diff = @. m.σ * 1.0f9 / ϵ_rate_diff
 
